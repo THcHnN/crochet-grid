@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鉤針格子圖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, refined, easy to read
+   IDEA: a silver craft notebook under soft studio light
+   PICTURE: the chart on a frosted card; settings beside it (stacked tabs on phones)
+   COLOUR and TYPE: silver-grey ground with a static sheen, slate ink, mauve-slate selection; Noto Serif TC throughout
+   LAYOUT: desktop settings left / chart right sticky; phone chart sticky on top, tabbed settings below */
+:root{color-scheme:light;--ink:#2b3445;--mute:#7d8698;--edge:rgba(110,120,140,.16);--card:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.66));--sel:linear-gradient(135deg,#a597ad,#6d657a);--shadow:0 1px 0 rgba(255,255,255,.95) inset,0 12px 32px -16px rgba(50,60,85,.28),0 2px 6px -3px rgba(50,60,85,.12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:400 16px/1.7 "Noto Serif TC",serif;letter-spacing:.03em;overflow-x:clip;background:#e4e7ec}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(120% 60% at 15% -10%,rgba(255,255,255,.95),transparent 55%),
+ linear-gradient(118deg,transparent 28%,rgba(255,255,255,.6) 42%,rgba(255,255,255,.15) 50%,transparent 62%),
+ radial-gradient(90% 50% at 100% 100%,rgba(196,190,210,.45),transparent 60%),
+ linear-gradient(165deg,#f5f6f9 0%,#e2e5eb 45%,#cfd4dc 100%)}
+header{max-width:1240px;margin:0 auto;padding:26px max(3vw,14px) 14px}
+h1{font-weight:600;font-size:clamp(26px,5vw,38px);line-height:1.15;letter-spacing:.06em;margin:0}
+.sub{color:var(--mute);margin:4px 0 0;font-size:14px}
+h2{font-weight:500;font-size:19px;letter-spacing:.05em;margin:0 0 14px}
+.app{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px) 48px;display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:20px;align-items:start}
+.stage{position:sticky;top:16px}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.95);outline:1px solid var(--edge);border-radius:28px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.stage .card{padding:14px;margin:0}
+canvas{display:block;margin:0 auto;max-width:100%}
+canvas.paint{touch-action:none;cursor:crosshair}
+.mini{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:10px}
+.mini b{font-weight:600;text-align:center;letter-spacing:.06em}
+.mini small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none}
+.panel[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.btn,input[type=number],input[type=text],select{font:inherit;font-size:15px;letter-spacing:.04em;min-height:46px;padding:0 16px;border-radius:18px;border:1px solid var(--edge);background:linear-gradient(180deg,#fff,#f3f4f7);color:var(--ink);box-shadow:0 1px 0 #fff inset,0 3px 8px -4px rgba(50,60,85,.2)}
+button,.btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button:disabled{opacity:.45;cursor:default}
+input[type=number]{font-size:16px;width:88px;padding:0 10px}
+select{font-size:16px;padding:0 10px}
+input[type=text]{font-size:16px;flex:1 1 200px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #8b7f97;outline-offset:3px}
+button.on,button.pri{background:var(--sel);color:#fff;border-color:transparent;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 14px -6px rgba(90,80,110,.55)}
+.sw{width:46px;height:46px;border-radius:15px;border:1px solid rgba(110,120,140,.25);position:relative;padding:0;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 3px 8px -4px rgba(50,60,85,.25)}
+.sw.on{outline:2px solid #7d6f8c;outline-offset:3px}
+.sw span{position:absolute;left:6px;top:2px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.6)}
+input[type=color]{width:46px;height:46px;border:0;padding:0;background:none}
+label{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.runs{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--edge);background:rgba(255,255,255,.75);border-radius:999px;padding:4px 12px 4px 4px;font-size:15px;white-space:nowrap}
+.chip i{width:24px;height:24px;border-radius:50%;border:1px solid rgba(110,120,140,.25);display:inline-block}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,38px);gap:10px}
+.tile{width:38px;height:38px;min-height:0;padding:0;border-radius:11px;border:1px solid rgba(110,120,140,.18);box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 3px 8px -4px rgba(50,60,85,.35)}
+.tile.on{outline:2px solid #6d657a;outline-offset:2px}
+hr{border:0;border-top:1px solid var(--edge);margin:18px 0}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(43,52,69,.88);color:#fff;padding:11px 18px;border-radius:16px;opacity:0;transition:opacity .2s;pointer-events:none;font-size:15px;z-index:20;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#toast.show{opacity:1}
+@media(max-width:820px){
+ .app{grid-template-columns:minmax(0,1fr);gap:12px}
+ .stage{order:-1;top:0;z-index:5;margin:0 calc(-1*max(3vw,14px));padding:8px max(3vw,14px);background:linear-gradient(180deg,rgba(236,238,242,.96),rgba(236,238,242,.86));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+ .stage .card{border-radius:22px;padding:10px}
+ header{padding-top:18px}
+}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>鉤針格子圖 🧶</h1>
+  <p class="sub">1 格 = 1 針短針，由最下面第 1 排往上鉤。</p>
+</header>
+<div class="app">
+  <aside class="side">
+    <div class="tabs" id="tabs" role="tablist"></div>
+
+    <section class="panel card" data-p="read">
+      <h2 id="rt"></h2>
+      <p class="note" id="rd" style="margin:-8px 0 14px"></p>
+      <div class="runs" id="runs"></div>
+      <div class="row" style="margin-top:16px"><button id="copyRow">複製這排</button><button id="copyAll">複製全部排的說明</button></div>
+      <hr>
+      <details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">怎麼讀這張圖</summary>
+        <p style="font-size:15px;margin:6px 0 0">片狀來回鉤時，奇數排（1、3、5…）由右往左讀，偶數排由左往右，所以排數標在每排開始的那一側。環狀鉤每圈都由右往左。換色時，在前一針最後一次掛線就換成新顏色拉過。以上是右手鉤的方向，左手鉤請左右對調。</p>
+      </details>
+    </section>
+
+    <section class="panel card" data-p="draw" hidden>
+      <h2>畫筆與顏色</h2>
+      <div class="row" id="tools"></div>
+      <p class="note" id="hint"></p>
+      <hr>
+      <div class="row" id="pal"></div>
+      <div class="row" style="margin-top:12px">
+        <label>改這支畫筆 <input type="color" id="pick"></label>
+        <button id="addC">＋ 新顏色</button>
+        <button id="delC">刪除此顏色</button>
+      </div>
+      <div class="row" style="margin-top:12px"><button id="undo">↶ 復原</button><button id="clear">清空</button></div>
+      <hr>
+      <h2>配色組合</h2>
+      <div class="pgrid" id="presets"></div>
+      <p class="note">點一下把畫筆換成這組顏色，主圖不會改變。</p>
+    </section>
+
+
+    <section class="panel card" data-p="set" hidden>
+      <h2>格子設定</h2>
+      <div class="row">
+        <label>寬（針）<input type="number" id="gw" min="4" max="120"></label>
+        <label>高（排）<input type="number" id="gh" min="4" max="160"></label>
+        <button id="apply">套用</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label>底色（橡皮擦、清空用）<input type="color" id="bgc"></label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label>鉤法 <select id="mode"><option value="flat">片狀來回鉤</option><option value="round">環狀一圈圈鉤</option></select></label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label>格子比例 <select id="ratio"><option value="0.8">短針比例（5:4）</option><option value="1">正方形</option></select></label>
+      </div>
+      <hr>
+      <h2>圖片轉格子圖</h2>
+      <div class="row">
+        <label>顏色數 <input type="number" id="kc" min="2" max="10" value="4"></label>
+        <label>寬（針）<input type="number" id="iw" min="8" max="120" value="30"></label>
+      </div>
+      <div class="row" style="margin-top:12px"><label class="btn" style="color:var(--ink);font-size:15px">選擇圖片…<input type="file" id="file" accept="image/*" hidden></label></div>
+      <p class="note">高度依圖片比例自動計算，轉好後可再用畫筆修細節。</p>
+    </section>
+
+    <section class="panel card" data-p="out" hidden>
+      <h2>匯出圖片</h2>
+      <div class="row">
+        <input type="text" id="nm" placeholder="作品名稱（會印在圖片上）" maxlength="40">
+        <button class="pri" id="png">下載PNG</button>
+      </div>
+      <p class="note">圖片包含排數、針數、短針比例格子與顏色對照。</p>
+      <div id="pngBox" hidden style="margin-top:12px">
+        <p class="note" style="color:var(--ink);font-size:15px">如果沒有跳出下載，長按圖片就能「加入照片」或分享。</p>
+        <img id="pngImg" alt="格子圖圖片" style="max-width:100%;border-radius:12px;border:1px solid var(--edge)">
+      </div>
+    </section>
+    <p class="note">預設圖案是範例櫻桃布丁。圖會自動存在這台裝置的瀏覽器裡。</p>
+  </aside>
+
+  <main class="stage">
+    <div class="card">
+      <canvas id="cv"></canvas>
+      <div class="mini">
+        <button id="prev" aria-label="上一排">▼</button>
+        <b id="mt"></b>
+        <button id="next" aria-label="下一排">▲</button>
+      </div>
+    </div>
+  </main>
+</div>
+<div id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const L='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const KEY='crochetGrid3';
+const PRESETS=[
+ ['莫蘭迪・霧灰藍',['#9aa8b5','#e9eaec','#f4f1ec','#d6c8b6','#8f9c92','#5f6670']],
+ ['莫蘭迪・豆沙粉',['#c39d98','#ece8e6','#f5f0ea','#e0cfc0','#a2a899','#6e5f62']],
+ ['莫蘭迪・鼠尾草',['#97a795','#e8e9e5','#f3f0e8','#d8cdb8','#b49690','#5d6a62']],
+ ['莫蘭迪・奶茶杏',['#c2a68f','#eeebe7','#f6f2ec','#dccbb8','#a8a58c','#6f6259']],
+ ['莫蘭迪・灰紫丁香',['#a99bb0','#e9e8ec','#f4f1f3','#d9cfcb','#9aa3a4','#625c6b']],
+ ['經典紅綠',['#c8323a','#2f7d4f','#ffffff','#f2efe9','#e9d8b4','#3a2a22']],
+ ['海洋藍',['#1f5f9e','#4fa3c7','#ffffff','#eef4f8','#f2d9a6','#173049']],
+ ['森林綠',['#2f6b3f','#86b36b','#f6f3ea','#eef1ea','#b98c5a','#2b3a2d']],
+ ['暖陽橘黃',['#e8772e','#f4c542','#fffaf0','#fbf4e6','#8a5a2b','#3d2b1f']],
+ ['糖果粉紫',['#e86aa1','#b48ee0','#7fd1c7','#ffffff','#fbf1f5','#5a3d5c']],
+ ['黑白灰',['#222222','#555555','#9a9a9a','#f2f2f2','#ffffff','#000000']],
+ ['復古酒紅',['#7a2232','#c9a66b','#f3e9dc','#2f3b4a','#d98c7a','#1e1a1a']],
+ ['薄荷清新',['#5fbfa5','#bfe8dc','#ffffff','#f7d488','#3a7d6e','#24433c']],
+ ['秋日楓紅',['#b5462b','#d98a3d','#f2d29b','#6b4a2f','#f6efe4','#3b2a20']],
+ ['夜空星光',['#1f2a5a','#4b5fa8','#f4e27a','#ffffff','#9aa8d8','#0d1330']]
+];
+let S,lastPr=-1,cur=1,tool='view',row=1,undo=[],geo={},tab='read';
+
+function sample(){
+  const art=["", "", "", "", "", "................S", "...............S", "..............RR", ".............RHRR", "..............RR", "...........CCCCCCCC", "..........CCCCCCCCCC", "..........CCYYCCYYCC", "..........YCYYYCYYYC", "..........YLYYYYYYYY", "..........YLYYYYYYYY", "..........YLYYYYYYYY", ".........YLYYYYYYYYYY", ".........YLYYYYYYYYYY", ".........YYYYYYYYYYYY", "......PPPPPPPPPPPPPPPPPP", "........QQQQQQQQQQQQQQ", "", "", "", ""];
+  const m={'.':'#dbe7f0',S:'#5f8a45',R:'#d23a48',H:'#f7c9cd',C:'#8a4b2a',Y:'#f4d27a',L:'#fbe7a9',P:'#f4f6f9',Q:'#c3d1dc'};
+  S={w:30,h:26,bg:'#dbe7f0',pal:['#dbe7f0','#f4d27a','#8a4b2a','#d23a48','#5f8a45','#f4f6f9'],mode:'flat',ratio:0.8,
+     cells:art.flatMap(r=>[...r.padEnd(30,'.').slice(0,30)].map(c=>m[c]))};
+}
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.cells&&d.cells.length===d.w*d.h&&typeof d.cells[0]==='string')S=d;else sample()}catch(e){sample()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1600)};
+const mobile=()=>window.matchMedia('(max-width:820px)').matches;
+
+// colours actually used in the chart: background first, then most-used
+function chartColors(){const n={};for(const c of S.cells)n[c]=(n[c]||0)+1;
+  const list=Object.keys(n).sort((a,b)=>(b===S.bg)-(a===S.bg)||n[b]-n[a]);
+  const letter={};list.forEach((c,i)=>letter[c]=L[i]||'?');return {list,letter,n}}
+
+function draw(){
+  const box=cv.parentElement.clientWidth-(mobile()?20:28),G=26,B=20;
+  const maxH=mobile()?window.innerHeight*0.42:window.innerHeight-150;
+  let cw=Math.min(30,Math.floor((box-2*G)/S.w),Math.floor((maxH-B)/(S.h*S.ratio)));cw=Math.max(cw,4);
+  const ch=Math.max(3,Math.round(cw*S.ratio));
+  const W=G*2+cw*S.w,H=ch*S.h+B,dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  geo={G,cw,ch};
+  for(let y=0;y<S.h;y++)for(let x=0;x<S.w;x++){ctx.fillStyle=S.cells[y*S.w+x];ctx.fillRect(G+x*cw,y*ch,cw,ch)}
+  ctx.lineWidth=1;
+  for(let x=0;x<=S.w;x++){const n=S.w-x;ctx.strokeStyle=n%10===0?'rgba(50,60,85,.42)':'rgba(50,60,85,.13)';ctx.beginPath();ctx.moveTo(G+x*cw+.5,0);ctx.lineTo(G+x*cw+.5,S.h*ch);ctx.stroke()}
+  for(let y=0;y<=S.h;y++){const r=S.h-y;ctx.strokeStyle=r%10===0?'rgba(50,60,85,.42)':'rgba(50,60,85,.13)';ctx.beginPath();ctx.moveTo(G,y*ch+.5);ctx.lineTo(G+S.w*cw,y*ch+.5);ctx.stroke()}
+  ctx.fillStyle='#8a93a5';ctx.font=`${Math.min(12,Math.max(8,ch-1))}px "Noto Serif TC",serif`;ctx.textBaseline='middle';
+  const step=ch<8?5:ch<10?2:1;
+  for(let r=1;r<=S.h;r++){if(r%step&&r!==1)continue;const y=(S.h-r)*ch+ch/2,rs=S.mode==='round'||r%2===1;
+    ctx.textAlign=rs?'left':'right';ctx.fillText(r,rs?G+S.w*cw+4:G-4,y)}
+  ctx.textAlign='center';ctx.font='10px "Noto Serif TC",serif';
+  for(let x=0;x<S.w;x++){const n=S.w-x;if(n%5===0||n===1)ctx.fillText(n,G+x*cw+cw/2,S.h*ch+B/2+1)}
+  const ry=(S.h-row)*ch;ctx.strokeStyle='#7d6f8c';ctx.lineWidth=2.5;ctx.strokeRect(G-1.5,ry-1.5,S.w*cw+3,ch+3);
+  reader();
+}
+
+function runs(r){
+  const y=S.h-r,a=S.cells.slice(y*S.w,y*S.w+S.w);
+  if(S.mode==='round'||r%2===1)a.reverse();
+  const out=[];for(const c of a){const l=out[out.length-1];if(l&&l.c===c)l.n++;else out.push({c,n:1})}return out;
+}
+const dirTxt=r=>S.mode==='round'||r%2===1?'由右往左':'由左往右';
+const unit=()=>S.mode==='round'?'圈':'排';
+const rowTxt=(r,lt)=>`第${r}${unit()}（${dirTxt(r)}）：`+runs(r).map(o=>`${lt[o.c]}×${o.n}`).join('、');
+function reader(){
+  const {letter}=chartColors();
+  $('rt').textContent=`第 ${row} ${unit()}`;
+  $('rd').textContent=`${dirTxt(row)} · 共 ${S.w} 針`;
+  $('mt').innerHTML=`第 ${row} ${unit()}<small>${dirTxt(row)} · ${S.w} 針</small>`;
+  $('runs').innerHTML=runs(row).map(o=>`<span class="chip"><i style="background:${o.c}"></i>${letter[o.c]} × ${o.n}</span>`).join('');
+}
+
+const TABS=[['read','排數'],['draw','畫筆'],['set','設定'],['out','匯出']];
+function ui(){
+  $('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('');
+  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.dataset.p!==tab);
+  const T=[['view','看圖'],['pen','畫筆'],['fill','油漆桶'],['erase','橡皮擦']];
+  $('tools').innerHTML=T.map(([k,n])=>`<button data-t="${k}" class="${tool===k?'on':''}">${n}</button>`).join('');
+  $('pal').innerHTML=S.pal.map((c,i)=>`<button class="sw ${i===cur?'on':''}" data-c="${i}" style="background:${c}" aria-label="畫筆顏色 ${i+1}"></button>`).join('');
+  $('presets').innerHTML=PRESETS.map(([n,cs],i)=>`<button class="tile ${i===lastPr?'on':''}" data-pr="${i}" aria-label="${n}" title="${n}" style="background:${cs[0]}"></button>`).join('');
+  $('pick').value=S.pal[cur];$('delC').disabled=S.pal.length<=1;$('bgc').value=S.bg;
+  $('gw').value=S.w;$('gh').value=S.h;$('mode').value=S.mode;$('ratio').value=String(S.ratio);
+  cv.className=tool==='view'?'':'paint';
+  $('hint').textContent=tool==='view'?'「看圖」模式下點任一格可選那一排。切到畫筆就能上色。':tool==='erase'?'橡皮擦會把格子改回底色。':'在格子上點或拖曳來上色。';
+}
+
+function cellAt(e){const b=cv.getBoundingClientRect(),x=Math.floor((e.clientX-b.left-geo.G)/geo.cw),y=Math.floor((e.clientY-b.top)/geo.ch);return x>=0&&x<S.w&&y>=0&&y<S.h?{x,y}:null}
+function flood(x,y,to){const from=S.cells[y*S.w+x];if(from===to)return;const st=[[x,y]];while(st.length){const[a,b]=st.pop();if(a<0||b<0||a>=S.w||b>=S.h||S.cells[b*S.w+a]!==from)continue;S.cells[b*S.w+a]=to;st.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}}
+const push=()=>{undo.push(JSON.stringify(S));if(undo.length>40)undo.shift()};
+let down=false;
+function paint(e){const c=cellAt(e);if(!c)return;const v=tool==='erase'?S.bg:S.pal[cur];
+  if(tool==='fill')flood(c.x,c.y,v);else S.cells[c.y*S.w+c.x]=v;row=S.h-c.y;draw()}
+cv.addEventListener('pointerdown',e=>{const c=cellAt(e);if(!c)return;
+  if(tool==='view'){row=S.h-c.y;draw();return}
+  push();down=true;cv.setPointerCapture(e.pointerId);paint(e)});
+cv.addEventListener('pointermove',e=>{if(down&&tool!=='fill')paint(e)});
+const up=()=>{if(down){down=false;save()}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+$('tabs').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;ui()}});
+$('tools').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){tool=t.dataset.t;ui()}});
+$('pal').addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(t){cur=+t.dataset.c;if(tool==='view'||tool==='erase')tool='pen';ui()}});
+$('presets').addEventListener('click',e=>{const t=e.target.closest('[data-pr]');if(!t)return;push();lastPr=+t.dataset.pr;
+  S.pal=PRESETS[lastPr][1].slice();cur=0;if(tool==='view'||tool==='erase')tool='pen';ui();save();toast('畫筆換成「'+PRESETS[lastPr][0]+'」')});
+$('pick').addEventListener('input',e=>{S.pal[cur]=e.target.value;ui();save()});
+$('bgc').addEventListener('input',e=>{S.bg=e.target.value;save();draw()});
+$('addC').addEventListener('click',()=>{if(S.pal.length>=12)return toast('最多 12 色');push();S.pal.push('#9aa3b5');cur=S.pal.length-1;tool='pen';ui();save()});
+$('delC').addEventListener('click',()=>{if(S.pal.length<=1)return;push();S.pal.splice(cur,1);cur=Math.min(cur,S.pal.length-1);ui();save();toast('已從畫筆移除，圖不受影響')});
+$('undo').addEventListener('click',()=>{const p=undo.pop();if(!p)return toast('沒有可復原的步驟');S=JSON.parse(p);if(cur>=S.pal.length)cur=S.pal.length-1;row=Math.min(row,S.h);ui();draw();save()});
+$('clear').addEventListener('click',()=>{push();S.cells.fill(S.bg);draw();save();toast('已清空，可按復原')});
+$('prev').addEventListener('click',()=>{row=Math.max(1,row-1);draw()});
+$('next').addEventListener('click',()=>{row=Math.min(S.h,row+1);draw()});
+$('apply').addEventListener('click',()=>{const w=Math.min(120,Math.max(4,+$('gw').value||S.w)),h=Math.min(160,Math.max(4,+$('gh').value||S.h));push();
+  const n=new Array(w*h).fill(S.bg);for(let r=0;r<Math.min(h,S.h);r++)for(let x=0;x<Math.min(w,S.w);x++)n[(h-1-r)*w+x]=S.cells[(S.h-1-r)*S.w+x];
+  S.w=w;S.h=h;S.cells=n;row=Math.min(row,h);ui();draw();save()});
+$('mode').addEventListener('change',e=>{S.mode=e.target.value;draw();save()});
+$('ratio').addEventListener('change',e=>{S.ratio=+e.target.value;draw();save()});
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('無法複製，請手動選取')}}
+$('copyRow').addEventListener('click',()=>copy(rowTxt(row,chartColors().letter),'已複製這排'));
+$('copyAll').addEventListener('click',()=>{const {list,letter}=chartColors();let t=`寬 ${S.w} 針 × 高 ${S.h} ${unit()}\n顏色：${list.map(c=>letter[c]+'='+c).join('  ')}\n`;for(let r=1;r<=S.h;r++)t+=rowTxt(r,letter)+'\n';copy(t,'已複製全部說明')});
+
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
+  img.onload=()=>{const w=Math.min(120,Math.max(8,+$('iw').value||30)),h=Math.min(160,Math.max(4,Math.round(w*img.height/img.width/S.ratio)));
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,w,h);
+    const d=x.getImageData(0,0,w,h).data,px=[];for(let i=0;i<d.length;i+=4){const a=d[i+3]/255;px.push([d[i]*a+255*(1-a),d[i+1]*a+255*(1-a),d[i+2]*a+255*(1-a)])}
+    const k=Math.min(10,Math.max(2,+$('kc').value||4));let cen=[];for(let i=0;i<k;i++)cen.push(px[Math.floor((i+.5)*px.length/k)].slice());
+    let lab=new Array(px.length).fill(0);
+    for(let it=0;it<12;it++){const sum=cen.map(()=>[0,0,0,0]);
+      px.forEach((p,i)=>{let b=0,bd=1e9;cen.forEach((q,j)=>{const dd=(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2;if(dd<bd){bd=dd;b=j}});lab[i]=b;const s=sum[b];s[0]+=p[0];s[1]+=p[1];s[2]+=p[2];s[3]++});
+      cen=cen.map((q,j)=>sum[j][3]?[sum[j][0]/sum[j][3],sum[j][1]/sum[j][3],sum[j][2]/sum[j][3]]:q)}
+    const hex=q=>'#'+q.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+    const cnt=cen.map((_,j)=>lab.filter(v=>v===j).length),top=cnt.indexOf(Math.max(...cnt));
+    push();S.w=w;S.h=h;S.cells=lab.map(v=>hex(cen[v]));S.bg=hex(cen[top]);
+    for(const q of cen){const hx=hex(q);if(!S.pal.includes(hx)&&S.pal.length<12)S.pal.push(hx)}
+    row=1;ui();draw();save();toast('已轉成格子圖，顏色也加進畫筆');URL.revokeObjectURL(img.src)};
+  img.src=URL.createObjectURL(f);e.target.value=''});
+
+let dl=null;(async()=>{try{dl=window.claude&&await window.claude.use('downloads')}catch(e){dl=null}})();
+function buildPNG(){
+  const name=($('nm').value||'').trim()||'鉤針格子圖',F='"Noto Serif TC",serif';
+  const cw=S.w>60?14:S.w>40?18:22,ch=Math.round(cw*S.ratio),P=36,top=96,B=26;
+  const gw=S.w*cw,gh=S.h*ch,W=Math.max(420,P*2+68+gw);
+  const ox=Math.round((W-gw)/2),oy=top;
+  const {list,letter,n}=chartColors();
+  const perRow=Math.max(1,Math.floor((W-P*2)/150)),legH=Math.ceil(list.length/perRow)*36+48;
+  const H=oy+gh+B+legH+P,sc=2,c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;
+  const x=c.getContext('2d');x.scale(sc,sc);
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  x.fillStyle='#2b3445';x.textBaseline='alphabetic';x.textAlign='left';
+  x.font=`600 26px ${F}`;x.fillText(name,P,52);
+  x.fillStyle='#7d8698';x.font=`400 14px ${F}`;
+  x.fillText(`寬 ${S.w} 針 × 高 ${S.h} ${unit()} · ${S.mode==='round'?'環狀鉤':'片狀來回鉤'} · 由第 1 ${unit()}（最下方）往上`,P,76);
+  for(let r=0;r<S.h;r++)for(let k=0;k<S.w;k++){x.fillStyle=S.cells[r*S.w+k];x.fillRect(ox+k*cw,oy+r*ch,cw,ch)}
+  x.lineWidth=1;
+  for(let k=0;k<=S.w;k++){const m=S.w-k;x.strokeStyle=m%10===0?'rgba(50,60,85,.5)':'rgba(50,60,85,.16)';x.beginPath();x.moveTo(ox+k*cw+.5,oy);x.lineTo(ox+k*cw+.5,oy+gh);x.stroke()}
+  for(let r=0;r<=S.h;r++){const m=S.h-r;x.strokeStyle=m%10===0?'rgba(50,60,85,.5)':'rgba(50,60,85,.16)';x.beginPath();x.moveTo(ox,oy+r*ch+.5);x.lineTo(ox+gw,oy+r*ch+.5);x.stroke()}
+  x.fillStyle='#8a93a5';x.textBaseline='middle';x.font=`400 ${Math.min(12,ch-2)}px ${F}`;
+  for(let r=1;r<=S.h;r++){const y=oy+(S.h-r)*ch+ch/2,rs=S.mode==='round'||r%2===1;x.textAlign=rs?'left':'right';x.fillText(r,rs?ox+gw+6:ox-6,y)}
+  x.textAlign='center';x.font=`400 11px ${F}`;
+  for(let k=0;k<S.w;k++){const m=S.w-k;if(m%5===0||m===1)x.fillText(m,ox+k*cw+cw/2,oy+gh+14)}
+  let ly=oy+gh+B+20;x.textAlign='left';x.fillStyle='#2b3445';x.font=`500 15px ${F}`;x.fillText('顏色對照',P,ly);ly+=22;
+  list.forEach((col,i)=>{const cx=P+(i%perRow)*150,cy=ly+Math.floor(i/perRow)*36;
+    x.fillStyle=col;x.beginPath();x.roundRect?x.roundRect(cx,cy,26,26,7):x.rect(cx,cy,26,26);x.fill();x.strokeStyle='rgba(50,60,85,.25)';x.stroke();
+    x.fillStyle='#2b3445';x.font=`600 15px ${F}`;x.fillText(letter[col],cx+36,cy+14);
+    x.fillStyle='#7d8698';x.font=`400 13px ${F}`;x.fillText(`共 ${n[col]} 針`,cx+56,cy+14)});
+  return {c,name};
+}
+$('png').addEventListener('click',()=>{const {c,name}=buildPNG();
+  c.toBlob(async b=>{if(!b)return toast('圖片產生失敗');
+    const img=$('pngImg');if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(b);$('pngBox').hidden=false;
+    if(dl){try{await dl.save({filename:name.replace(/[\\/:*?"<>|]/g,'')+'.png',data:b});toast('已下載圖片')}catch(e){toast('可以長按下方圖片儲存')}}
+    else{try{const a=document.createElement('a');a.href=img.src;a.download=name.replace(/[\\/:*?"<>|]/g,'')+'.png';document.body.appendChild(a);a.click();a.remove();toast('已下載圖片，沒反應的話長按下方圖片儲存')}catch(e){toast('長按下方圖片即可儲存')}}
+  },'image/png')});
+
+const ro=new ResizeObserver(()=>draw());ro.observe(cv.parentElement);
+window.addEventListener('resize',()=>draw());
+if(document.fonts)document.fonts.ready.then(()=>draw());
+ui();draw();
+}
+</script>
+</body>
+</html>
